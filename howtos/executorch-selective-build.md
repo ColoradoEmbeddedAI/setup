@@ -111,9 +111,17 @@ scratch.
 
 ## The host build
 
-The host tree (part 1C, step 6) links every portable kernel, whatever the
-op list says, so a model that runs on the host may still miss a kernel on
-the board. Check the op list against the board build, not the host build.
+A host tree builds two kernel libraries:
+`libexecutorch_selected_kernels.a`, with only the ops in its list, and
+`kernels/portable/libportable_ops_lib.a`, with every portable kernel.
+Your project's instructions say which one it links:
+
+- If it links the selected kernels library, build a host tree with your op
+  list too (the host commands of part 1C, step 6, with your `OPS` and a
+  `-B` folder named for your project), the same way as the Cortex-M4 tree.
+- If it links `portable_ops_lib`, every op is available on the host, so a
+  model that runs on the host may still miss a kernel on the board. Check
+  the op list against the board build, not the host build.
 
 Never pass `-DMAX_KERNEL_NUM=128` to a host build: with every kernel
 registered, the table overflows and the program aborts before `main`.

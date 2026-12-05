@@ -176,19 +176,15 @@ python -c "from executorch.extension.pybindings import portable_lib; print('ok')
 The host runtime lets you run a model on your computer, to test it before
 it goes on the board or into Renode.
 
-The op list (`ET_BASE_OPS` in `pins.env`) is the course's base list of
-operators. A project that needs other operators builds its own kernels
-library; see
+The op list (`ET_BASE_OPS` in `pins.env`) is deliberately short. These
+shared trees provide the libraries that do not depend on a model's
+operators, and the two ops let you check the install. A project builds its
+own kernels library with exactly the operators its model uses; see
 [Build only the ExecuTorch kernels a model needs](../howtos/executorch-selective-build.md).
 
 ```bash
 source ~/executorch/et-env/bin/activate
-OPS="aten::addmm.out,aten::convolution.out,aten::max_pool2d_with_indices.out,\
-aten::mean.out,aten::permute_copy.out,aten::relu.out,\
-aten::_native_batch_norm_legit_no_training.out,aten::batch_norm.out,\
-aten::adaptive_avg_pool2d.out,aten::view_copy.out,\
-dim_order_ops::_clone_dim_order.out,dim_order_ops::_to_dim_order_copy.out,\
-aten::mul.out,aten::add.out"
+OPS="aten::add.out,aten::mul.out"
 
 cmake -S ~/executorch/executorch -B ~/executorch/executorch-build/host \
   -DCMAKE_BUILD_TYPE=Debug \
