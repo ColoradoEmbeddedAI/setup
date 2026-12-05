@@ -1,0 +1,112 @@
+# Embedded AI course setup
+
+Requires setup: nothing. This repo is setup v2.
+
+Install instructions for the Embedded AI course tools: ARM GCC, CMake,
+Renode, ExecuTorch, PyTorch, SCALE-Sim, and the STM32F4 Discovery board.
+The in-person course and the online specialization use the same
+instructions.
+
+The setup is split into parts. Each lab or sample repo says which parts it
+needs in the first lines of its README, for example:
+
+> Requires setup 1B, 1C (1D) (setup v2)
+
+A part in parentheses is needed only if you use the board.
+
+## Supported systems
+
+| System | Notes |
+|---|---|
+| Ubuntu 24.04 | Native install |
+| Ubuntu 24.04 on WSL2 (Windows 10 or 11) | Install with `wsl --install -d Ubuntu-24.04` in an administrator PowerShell, then restart. Work inside the Ubuntu home directory (`~`), not under `/mnt/c`: builds there are much slower. |
+| macOS 13 or newer, Apple Silicon (M1 or later) | Intel Macs are not supported: PyTorch no longer ships Intel macOS builds, and Renode has no Intel macOS build of the pinned version. Intel Mac users can use Google Colab for part 1A and a Linux machine or VM for the rest. |
+
+Other Linux versions may work but are not supported. Ubuntu 24.04's
+Python 3.12 is the course's Python version.
+
+The board (part 1D) is optional. Everything else runs on the Renode
+simulator. USB passthrough to WSL2 matters only for the board.
+
+## Parts
+
+| Part | Title | Installs |
+|---|---|---|
+| [1A](parts/1A-python-notebooks.md) | Python notebooks | Google Colab, which the notebooks are designed for, or local Jupyter |
+| [1B](parts/1B-arm-toolchain-and-renode.md) | ARM toolchain and Renode | ARM GCC, CMake, Ninja, Renode simulator and its test tools |
+| [1C](parts/1C-executorch.md) | ExecuTorch | Python 3.12 virtual environment, pinned ExecuTorch build for the host and the Cortex-M4 |
+| [1D](parts/1D-stm32f4-discovery-board.md) | STM32F4 Discovery board (if using board) | OpenOCD, flashing, WSL2 USB passthrough, serial terminal, pyserial |
+| [2A](parts/2A-gpu-training.md) | GPU training | PyTorch with CUDA (NVIDIA) or MPS (Apple Silicon) |
+| [3A](parts/3A-scale-sim.md) | SCALE-Sim | SCALE-Sim 3.0.0 and NumPy in a Python 3.12 virtual environment |
+| [3B](parts/3B-pytorch-cpu.md) | PyTorch (CPU) | CPU-only PyTorch and NumPy in a Python 3.12 virtual environment |
+
+Some parts build on others:
+
+- 1C needs 1B.
+- 1D needs 1B to build what you flash.
+
+Install only the parts your repos list. You can add parts later.
+
+## How to use this repo
+
+1. Clone it at the version your course uses. Your course page or lab
+   instructions name the version.
+
+   ```bash
+   cd ~
+   git clone --branch v2 https://github.com/ColoradoEmbeddedAI/setup.git
+   ```
+
+2. Open the document for each part you need (the links in the table above)
+   and follow its steps in order.
+
+3. Check each part when you finish it:
+
+   ```bash
+   cd ~/setup
+   python3 check_setup.py --part 1B
+   ```
+
+   It prints `PASS`, `WARN` or `FAIL` for each item. A `FAIL` line comes
+   with the fix. A `WARN` means a version differs from the pin but is known
+   to work.
+
+   You can check several parts at once (`--part 1B 1C 1D`), and list them
+   all with `--list`.
+
+## Versions
+
+Every tool version is pinned in [pins.env](pins.env). The part documents
+and `check_setup.py` read the same values, and so do the graders. If a
+document and `pins.env` ever disagree, `pins.env` is right.
+
+[VERSIONS.md](VERSIONS.md) lists the course versions (`v1`, `v2`, ...). This
+repo is tagged with the same version as the labs. Use the setup version
+your labs name.
+
+## How-tos
+
+Things several labs use. Labs link to these.
+
+- [Python virtual environments](howtos/python-venv.md)
+- [Build only the ExecuTorch kernels a model needs](howtos/executorch-selective-build.md)
+- [Run firmware and tests in Renode](howtos/renode.md)
+
+## What is in this repo
+
+| Path | Contents |
+|---|---|
+| `parts/` | one document per setup part |
+| `howtos/` | tasks several labs share |
+| `files/` | files the parts copy or run (Cortex-M4 CMake toolchain file, ExecuTorch smoke test) |
+| `pins.env` | every pinned version |
+| `check_setup.py` | checks installed versions against `pins.env` (Python standard library only) |
+
+## Getting help
+
+Run `python3 check_setup.py --part <part>` and include its output when you
+ask for help. It shows what is installed and what is not.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
