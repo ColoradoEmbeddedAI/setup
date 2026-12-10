@@ -103,6 +103,77 @@ Things several labs use. Labs link to these.
 | `pins.env` | every pinned version |
 | `check_setup.py` | checks installed versions against `pins.env` (Python standard library only) |
 
+## Removing the course tools
+
+After the course, most of the setup comes off by deleting four folders in
+your home directory. The rest is a few system-wide packages and settings,
+which you can remove or keep.
+
+### 1. Delete the course folders
+
+| Folder | Part | What is in it |
+|---|---|---|
+| `~/setup` | all | this repo |
+| `~/renode_portable` | 1B | Renode (on macOS, `Renode.app` is in this folder) and the `renode-venv` for `renode-test` |
+| `~/executorch` | 1C | ExecuTorch's source, its builds (the shared ones and each lab's), the `et-env` environment with PyTorch, tosa-tools and CMSIS-NN. Several GB |
+| `~/venvs` | 1A, 1D, 2A, 3A, 3B | one environment per part: `notebooks`, `serial`, `torch-gpu`, `scalesim`, `torch-cpu` |
+| your lab and sample folders | | wherever you cloned or unzipped them; their `build/` folders are inside them |
+
+```bash
+rm -rf ~/setup ~/renode_portable ~/executorch ~/venvs
+```
+
+### 2. Clean up your home folder
+
+- **Shell startup file.** Part 1B added a line that puts Renode on your
+  `PATH`: in `~/.bashrc` on Ubuntu, in `~/.zshrc` on macOS. On macOS it
+  also added one for the ARM toolchain. Delete those lines.
+- **pip's download cache.** pip keeps a copy of every package it
+  downloaded, including several PyTorch builds, which can take several GB:
+
+  ```bash
+  rm -rf ~/.cache/pip            # macOS: rm -rf ~/Library/Caches/pip
+  ```
+
+### 3. System-wide packages and settings (optional)
+
+These are shared with the rest of your system, and other programs may use
+some of them (Git, curl, Python, the compilers). Remove only what you know
+you don't need.
+
+**Ubuntu (native or WSL2)**
+
+| What | Part | Remove with |
+|---|---|---|
+| ARM toolchain and debugger: `gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib gdb-multiarch` | 1B | `sudo apt remove` and the package names |
+| Build tools: `build-essential git curl cmake ninja-build xxd` | 1B | `sudo apt remove` and the package names |
+| Python 3.12 and its venv module: `python3.12 python3.12-venv` | 1A, 1B, 2A, 3A, 3B | usually keep: Ubuntu 24.04 itself uses Python 3.12 |
+| Board tools: `openocd picocom usbutils` (openocd's udev rules go with it) | 1D | `sudo apt remove openocd picocom usbutils` |
+| Your user in the `dialout` group (serial ports) | 1D | `sudo gpasswd -d $USER dialout` |
+
+Then `sudo apt autoremove` removes the packages they pulled in.
+
+**macOS**
+
+| What | Part | Remove with |
+|---|---|---|
+| ARM toolchain in `/Applications/ArmGNUToolchain/13.2.Rel1` | 1B | `sudo rm -rf /Applications/ArmGNUToolchain` (or `brew uninstall --cask gcc-arm-embedded` if you used Homebrew's) |
+| Homebrew packages: `cmake ninja python@3.12` | 1A, 1B, 2A, 3A, 3B | `brew uninstall` and the package names |
+| Homebrew packages: `open-ocd picocom` | 1D | `brew uninstall open-ocd picocom` |
+| A USB-serial adapter driver, if you installed one | 1D | the vendor's uninstaller |
+| Homebrew itself, and the Xcode command-line tools | 1B | usually keep; other software relies on them |
+
+**Windows (WSL2)**
+
+| What | Part | Remove with |
+|---|---|---|
+| The Ubuntu-24.04 distribution | Supported systems | `wsl --unregister Ubuntu-24.04` in PowerShell. This deletes the whole Ubuntu and everything in it, including steps 1 to 3 above |
+| USB devices shared with WSL2 | 1D | `usbipd unbind --all` in an administrator PowerShell |
+| usbipd-win | 1D | Settings, Apps, then uninstall "usbipd-win" |
+| The NVIDIA driver | 2A | not course-specific; keep it unless you installed it only for the course |
+
+Google Colab (part 1A) installs nothing on your computer.
+
 ## Getting help
 
 Run `python3 check_setup.py --part <part>` and include its output when you
