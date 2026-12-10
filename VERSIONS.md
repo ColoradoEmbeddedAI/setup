@@ -12,8 +12,8 @@ Each new tag gets a row here before it is pushed.
 
 | Version | What it is | Used by |
 |---|---|---|
-| v1 | The repos as the Fall 2026 in-person course ran them | In-person, Fall 2026 |
-| v2 | Coursera port: renames, shared setup, combined graders, new Lab 2 and Lab 5 for Coursera | Coursera launch; in-person from the next term (planned) |
+| v1 | The repos as the Fall 2026 in-person course ran them. There was no setup repo: install steps were in each repo's README | In-person, Fall 2026 |
+| v2 | Coursera port: renames, shared setup repo, combined graders, new Lab 2 and Lab 5 | Coursera |
 
 ## Tool versions per course version
 
