@@ -74,9 +74,15 @@ devices: the board's ST-LINK and the USB-serial adapter.
    1-7    10c4:ea60  Silicon Labs CP210x USB to UART Bridge (COM6) Not shared
    ```
 
-   `0483:3748` (older boards) or `0483:374b` is the ST-LINK. The adapter's
-   VID:PID depends on its chip (CP210x `10c4:ea60`, FTDI `0403:6001`,
-   CH340 `1a86:7523`).
+   In this example the BUSIDs are `1-4` and `1-7`. Yours may differ: use
+   the ones `usbipd list` shows on your computer in the next steps.
+
+   `0483:3748` (older boards) or `0483:374b` is the ST-LINK, the board's
+   built-in programmer: it is used for flashing the board and for
+   debugging with GDB. The CP210x is the USB-to-serial adapter: it carries
+   the UART output you read in a serial terminal. The adapter's VID:PID
+   depends on its chip (CP210x `10c4:ea60`, FTDI `0403:6001`, CH340
+   `1a86:7523`).
 
 3. Share each device. This needs an **administrator** PowerShell and is
    done once per device:

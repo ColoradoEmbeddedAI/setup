@@ -20,7 +20,7 @@ the parts it needs in its README's "Before you start" section.
 | System | Notes |
 |---|---|
 | Ubuntu 24.04 | Native install |
-| Ubuntu 24.04 on WSL2 (Windows 10 or 11) | Install with `wsl --install -d Ubuntu-24.04` in an administrator PowerShell, then restart. Work inside the Ubuntu home directory (`~`), not under `/mnt/c`: builds there are much slower. |
+| Ubuntu 24.04 on WSL2 (Windows 10 or 11) | Install with `wsl --install -d Ubuntu-24.04 --name Ubuntu-24.04-embedded-ai` in an administrator PowerShell, then restart. `--name` gives the course its own Ubuntu, separate from any you already have; if WSL rejects it, run `wsl --update` first. Open it with `wsl -d Ubuntu-24.04-embedded-ai`. Work inside the Ubuntu home directory (`~`), not under `/mnt/c`: builds there are much slower. |
 | macOS 13 or newer, Apple Silicon (M1 or later) | Intel Macs are not supported: PyTorch no longer ships Intel macOS builds, and Renode has no Intel macOS build of the pinned version. Intel Mac users can use Google Colab for part 1A and a Linux machine or VM for the rest. |
 
 Other Linux versions may work but are not supported. Ubuntu 24.04's
@@ -167,7 +167,7 @@ Then `sudo apt autoremove` removes the packages they pulled in.
 
 | What | Part | Remove with |
 |---|---|---|
-| The Ubuntu-24.04 distribution | Supported systems | `wsl --unregister Ubuntu-24.04` in PowerShell. This deletes the whole Ubuntu and everything in it, including steps 1 to 3 above |
+| The Ubuntu-24.04-embedded-ai distribution | Supported systems | `wsl --unregister Ubuntu-24.04-embedded-ai` in PowerShell. This deletes the whole Ubuntu and everything in it, including steps 1 to 3 above |
 | USB devices shared with WSL2 | 1D | `usbipd unbind --all` in an administrator PowerShell |
 | usbipd-win | 1D | Settings, Apps, then uninstall "usbipd-win" |
 | The NVIDIA driver | 2A | not course-specific; keep it unless you installed it only for the course |
