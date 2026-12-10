@@ -7,12 +7,13 @@ Renode, ExecuTorch, PyTorch, SCALE-Sim, and the STM32F4 Discovery board.
 The in-person course and the online specialization use the same
 instructions.
 
-The setup is split into parts. Each lab or sample repo says which parts it
-needs in the first lines of its README, for example:
+The setup is split into parts. Each sample repo says which parts it needs
+in the first line of its README, for example:
 
 > Requires setup 1B, 1C (1D) (setup v2)
 
-A part in parentheses is needed only if you use the board.
+A part in parentheses is needed only if you use the board. Each lab lists
+the parts it needs in its README's "Before you start" section.
 
 ## Supported systems
 
