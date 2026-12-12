@@ -145,9 +145,13 @@ back in for the group change to take effect. On WSL2, run
 brew install open-ocd picocom
 ```
 
+Homebrew's picocom reports a date as its version (for example `v2024-07`)
+instead of `3.1`. That is fine.
+
 macOS includes drivers for CP210x and FTDI adapters. For a CH340 adapter,
 install the driver from the chip vendor (WCH) if no
-`/dev/tty.usbserial-*` or `/dev/tty.wchusbserial*` device appears.
+`/dev/cu.usbserial-*` or `/dev/cu.wchusbserial*` device appears in
+`ls /dev/cu.*`.
 
 ### 4. Install pyserial
 
@@ -214,12 +218,18 @@ use `arm-none-eabi-gdb` where course material says `gdb-multiarch`.
    - Ubuntu or WSL2: `ls /dev/ttyUSB* /dev/ttyACM*` (usually
      `/dev/ttyUSB0`). `sudo dmesg | tail` after plugging it in also shows
      the name.
-   - macOS: `ls /dev/tty.usbserial-* /dev/tty.SLAB* /dev/tty.wchusbserial*`
+   - macOS: `ls /dev/cu.*` and look for `cu.usbserial-…`, `cu.SLAB_USBtoUART`
+     or `cu.wchusbserial…` (usually `/dev/cu.usbserial-0001`). Use the `cu.`
+     name, not the matching `tty.` one: `tty.` devices wait for a modem
+     signal that USB-serial adapters don't send.
+   - On any system, with the pyserial environment from step 4 active,
+     `python -m serial.tools.list_ports -v` lists each port with the
+     adapter's name (for example `CP2102 USB to UART Bridge Controller`).
 
 2. Open it at 115200 baud, 8N1 (the course's default):
 
    ```bash
-   picocom -b 115200 --imap lfcrlf /dev/ttyUSB0
+   picocom -b 115200 --imap lfcrlf /dev/ttyUSB0    # macOS: /dev/cu.usbserial-0001 (yours may differ)
    ```
 
    To quit picocom: **Ctrl-A**, then **Ctrl-X**.
@@ -231,8 +241,8 @@ use `arm-none-eabi-gdb` where course material says `gdb-multiarch`.
 pyserial has a terminal too, which works the same on every system:
 
 ```bash
-python -m serial.tools.list_ports           # list serial ports
-python -m serial.tools.miniterm /dev/ttyUSB0 115200
+python -m serial.tools.list_ports -v        # list serial ports
+python -m serial.tools.miniterm /dev/ttyUSB0 115200   # macOS: /dev/cu.usbserial-…
 ```
 
 To quit miniterm: **Ctrl-]**.

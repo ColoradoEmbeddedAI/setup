@@ -60,7 +60,8 @@ arm-none-eabi-gcc --version     # arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 2023
 
 1. Download the Arm GNU Toolchain 13.2.Rel1 installer for Apple Silicon:
    <https://developer.arm.com/-/media/Files/downloads/gnu/13.2.rel1/binrel/arm-gnu-toolchain-13.2.rel1-darwin-arm64-arm-none-eabi.pkg>
-2. Open the `.pkg` and install it. It installs into
+2. Open the `.pkg` and install it (this needs an administrator password).
+   It installs into
    `/Applications/ArmGNUToolchain/13.2.Rel1/arm-none-eabi/`.
 3. Put it on your `PATH`:
 

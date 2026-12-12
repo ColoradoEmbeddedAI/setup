@@ -405,8 +405,18 @@ def is_wsl():
 
 
 def usb_devices():
-    """(vendor, product) pairs from sysfs; empty off Linux."""
+    """(vendor, product) pairs as 4-digit lowercase hex: from sysfs on Linux,
+    from ioreg on macOS."""
     out = []
+    if IS_MAC:
+        text = run(["ioreg", "-p", "IOUSB", "-l", "-w0"]) or ""
+        # One "+-o" line starts each device; its properties follow it.
+        for block in text.split("+-o ")[1:]:
+            v = re.search(r'"idVendor" = (\d+)', block)
+            p = re.search(r'"idProduct" = (\d+)', block)
+            if v and p:
+                out.append((f"{int(v.group(1)):04x}", f"{int(p.group(1)):04x}"))
+        return out
     for dev in Path("/sys/bus/usb/devices").glob("*"):
         try:
             out.append(((dev / "idVendor").read_text().strip(), (dev / "idProduct").read_text().strip()))
@@ -421,7 +431,8 @@ def part_1D(pins, override):
     check_version("openocd", ocd, pins["OPENOCD_VERSION"], None,
                   ("brew install open-ocd" if IS_MAC else "sudo apt install openocd") + f"  ({d}, step 3)")
 
-    pc = tool_version(["picocom", "--help"], r"picocom v(\d+\.\d+)")
+    # Ubuntu's picocom reports "v3.1"; Homebrew's reports a date, e.g. "v2024-07".
+    pc = tool_version(["picocom", "--help"], r"picocom v(\d+\.\d+|\d{4}-\d{2})")
     if pc:
         R.line("PASS", "picocom", pc)
     else:
@@ -470,7 +481,7 @@ def part_1D(pins, override):
                           f"see {d}, step 2")
 
     devs = usb_devices()
-    if IS_LINUX:
+    if IS_LINUX or IS_MAC:
         if any(v == "0483" and p in ("3748", "374b", "374e", "374f", "3752", "3753") for v, p in devs):
             R.line("PASS", "board", "an ST-LINK is connected")
         else:
@@ -483,7 +494,8 @@ def part_2A(pins, override):
     venv = venv_path(pins, "2A", override)
     info = probe_venv(venv, ["torch", "numpy"])
     if info is None:
-        R.line("FAIL", "2A venv", f"{venv} not found", f"see {d}, step 2 or 3")
+        R.line("FAIL", "2A venv", f"{venv} not found",
+               f"see {d}, step 2 or 3 (part 2A is optional: skip it if you have no suitable GPU)")
         return
     check_venv_python("2A", venv, info, pins)
     torch = info["pkgs"]["torch"]

@@ -5,7 +5,10 @@ Installs: PyTorch that trains on your computer's GPU, in its own Python
 for Apple Silicon.
 
 Optional. Training also runs on the CPU (slower), or on Google Colab's free
-GPU (part 1A). Use this part only if your computer has a suitable GPU.
+GPU (part 1A). Use this part only if your computer has a suitable GPU: an
+NVIDIA GPU on Ubuntu or WSL2, or an Apple Silicon Mac. Step 1 tells you
+whether yours qualifies; if it doesn't, skip this part and train on the CPU
+or on Colab. Nothing in the course requires a GPU.
 
 Only training runs here. Exporting with ExecuTorch, simulation and Renode
 stay in the part 1C environment. Do not install a CUDA PyTorch in the part
@@ -35,13 +38,33 @@ nvidia-smi
 It should list your GPU and, at the top right, `CUDA Version: X.Y`. That
 is the newest CUDA version your driver supports.
 
+If `nvidia-smi` is not found, or says it couldn't communicate with the
+driver:
+
+- If the computer has an NVIDIA GPU, install or update the NVIDIA driver
+  (Ubuntu: `sudo ubuntu-drivers install`, then reboot; WSL2: see below), and
+  run `nvidia-smi` again.
+- If it has no NVIDIA GPU, skip this part.
+
+**AMD, Intel or other GPUs** are not supported by this part. PyTorch's
+AMD (ROCm) builds work only on native Linux with specific GPUs, not on WSL2
+or macOS, and the course doesn't test them. Train on the CPU or on Colab
+instead.
+
 On WSL2, install the NVIDIA driver on Windows, not inside Ubuntu. Recent
 Windows drivers include WSL2 support. `nvidia-smi` must work inside
 Ubuntu.
 
 **Apple Silicon**
 
-Any M1 or later Mac has an MPS GPU. Nothing to check.
+Every Apple Silicon Mac (M-series, or the A-series chip in recent MacBooks)
+has an MPS GPU. To confirm, with any PyTorch environment active:
+`python -c "import torch; print(torch.backends.mps.is_available())"` should
+print `True`.
+
+On a Mac the part 1C environment's PyTorch already includes MPS. A course
+script that has a `--device` option can train on the GPU there with
+`--device mps`, without this part.
 
 ### 2. NVIDIA: create the environment
 
@@ -92,7 +115,9 @@ The `training device` line should say `cuda` or `mps`.
 
 To use it: train in this environment, and do everything else (export,
 evaluation with ExecuTorch, Renode) in the part 1C environment. Both can
-work in the same project folder at the same time, in two terminals.
+work in the same project folder at the same time, in two terminals. A lab
+that uses this part says how to split its training script between the two
+environments.
 
 ## Troubleshooting
 

@@ -19,7 +19,8 @@ Versions are in [pins.env](../pins.env): `EXECUTORCH_*`, `PIP_1C_TORCH`,
 | CMSIS-NN | v7.0.0 |
 | tosa-tools | v2025.11.2 |
 
-Plan for about an hour, most of it waiting for builds, and about 6 GB of
+Plan for about an hour on an older laptop (a recent Apple Silicon Mac takes
+about 20 minutes), most of it waiting for builds, and about 6 GB of
 disk space.
 
 Everything goes in `~/executorch`. Course projects look for it there:
@@ -105,8 +106,7 @@ system Python instead of this one, it fails with
 **Ubuntu 24.04 or WSL2**
 
 ```bash
-pip install torch==2.11.0+cpu torchaudio==2.11.0+cpu \
-    --index-url https://download.pytorch.org/whl/cpu
+pip install torch==2.11.0+cpu --index-url https://download.pytorch.org/whl/cpu
 ```
 
 Use the CPU build even if you have an NVIDIA GPU. A CUDA build makes the
@@ -116,7 +116,7 @@ use part 2A, a separate environment.
 **macOS**
 
 ```bash
-pip install torch==2.11.0 torchaudio==2.11.0
+pip install torch==2.11.0
 ```
 
 ### 5. Build and install the ExecuTorch Python package
@@ -156,7 +156,7 @@ requirements of ExecuTorch's examples, which upgrade PyTorch to the newest
 version. The build then no longer matches PyTorch, and importing
 ExecuTorch fails with `undefined symbol: _ZN3c104impl3cow...`.
 
-This takes 10 to 30 minutes. It installs ExecuTorch's Python
+This takes 5 to 30 minutes, depending on your computer. It installs ExecuTorch's Python
 dependencies, including its own CMake (3.31) inside the environment.
 `hash -r` makes the shell use that CMake while the environment is active.
 That is expected: ExecuTorch needs CMake older than 4.0.
@@ -200,7 +200,7 @@ cmake --build ~/executorch/executorch-build/host -j$(nproc)
 ```
 
 The first command (configure) takes under a minute. The second (build)
-takes 15 to 30 minutes the first time.
+takes 1 to 30 minutes the first time, depending on your computer.
 
 A warning that "Manually-specified variables were not used by the project"
 is harmless.
@@ -278,7 +278,7 @@ git clone https://git.gitlab.arm.com/tosa/tosa-tools.git
 cd tosa-tools
 git checkout v2025.11.2
 echo "scikit-build-core==0.11.6" > /tmp/skb-constraint.txt
-CMAKE_POLICY_VERSION_MINIMUM=3.5 BUILD_PYBIND=1 \
+CXXFLAGS="-Wno-invalid-specialization" CMAKE_POLICY_VERSION_MINIMUM=3.5 BUILD_PYBIND=1 \
     pip install --build-constraint /tmp/skb-constraint.txt --no-dependencies ./serialization
 python -c "from executorch.backends.cortex_m.quantizer.quantizer import CortexMQuantizer; print('ok')"
 ```
@@ -288,6 +288,11 @@ reject this package's `pyproject.toml` ("Use build.verbose instead of
 cmake.verbose"). `--build-constraint` needs pip 25.3 or newer, which step 3
 installs. With an older pip, use `PIP_CONSTRAINT=/tmp/skb-constraint.txt`
 in front of the `pip install` command instead.
+
+`CXXFLAGS="-Wno-invalid-specialization"` is for macOS: recent Xcode (Apple
+Clang 21) rejects a header in this package ("'is_floating_point' cannot be
+specialized"). GCC on Ubuntu ignores the flag, so the command is the same on
+every system.
 
 ### 9. Get the CMSIS-NN source
 
@@ -312,7 +317,8 @@ its own op list. It is in
    python3 check_setup.py --part 1B 1C
    ```
 
-   Every line should say `PASS`.
+   Every line should say `PASS` (or `WARN` for a newer CMake or ARM GCC on
+   macOS, as in part 1B).
 
 2. Export and run a tiny model on the host. This makes a model that
    computes `x * 2 + 1` and runs it with ExecuTorch's Python runtime:
@@ -324,6 +330,11 @@ its own op list. It is in
    ```
 
    The last line should be `ExecuTorch smoke test PASSED`.
+
+If you did part 1D (the board) before this part, pyserial is in
+`~/venvs/serial`. Course tools that talk to the board can then run from either
+environment; to use them from this one, also run
+`pip install pyserial==3.5` with `et-env` active.
 
 ## Troubleshooting
 
@@ -355,6 +366,9 @@ its own op list. It is in
 - **macOS: `flatcc` errors with `-Werror`.** Do the patch at the top of
   step 5, then rerun `./install_executorch.sh --minimal`.
 - **`No module named 'tosa_serializer'`.** Step 8 is missing.
+- **Step 8 fails with `'is_floating_point' cannot be specialized`
+  (`-Winvalid-specialization`), on macOS.** The `CXXFLAGS` part of the step 8
+  command is missing. Run the whole command again.
 - **Step 8 fails with `Use build.verbose instead of cmake.verbose`.** The
   build constraint was not applied. Check `pip --version` (26.3 from step
   3) and that the command has `--build-constraint`.
