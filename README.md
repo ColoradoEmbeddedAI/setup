@@ -146,8 +146,9 @@ you don't need.
 | What | Part | Remove with |
 |---|---|---|
 | ARM toolchain and debugger: `gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib gdb-multiarch` | 1B | `sudo apt remove` and the package names |
-| Build tools: `build-essential git curl cmake ninja-build xxd` | 1B | `sudo apt remove` and the package names |
+| Build tools: `build-essential git curl unzip cmake ninja-build xxd` | 1B | `sudo apt remove` and the package names |
 | Python 3.12 and its venv module: `python3.12 python3.12-venv` | 1A, 1B, 2A, 3A, 3B | usually keep: Ubuntu 24.04 itself uses Python 3.12 |
+| Python 3.12 headers: `python3.12-dev` | 1B | `sudo apt remove python3.12-dev` |
 | Board tools: `openocd picocom usbutils` (openocd's udev rules go with it) | 1D | `sudo apt remove openocd picocom usbutils` |
 | Your user in the `dialout` group (serial ports) | 1D | `sudo gpasswd -d $USER dialout` |
 

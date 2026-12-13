@@ -313,12 +313,15 @@ its own op list. It is in
 1. Run the setup check:
 
    ```bash
+   deactivate 2>/dev/null   # leave et-env if it is still active from the steps above
    cd ~/setup
    python3 check_setup.py --part 1B 1C
    ```
 
    Every line should say `PASS` (or `WARN` for a newer CMake or ARM GCC on
-   macOS, as in part 1B).
+   macOS, as in part 1B). If you skip the `deactivate`, the `cmake` line
+   checks et-env's own CMake 3.31 and says `WARN` against the 3.28.3 pin;
+   that warning is harmless.
 
 2. Export and run a tiny model on the host. This makes a model that
    computes `x * 2 + 1` and runs it with ExecuTorch's Python runtime:

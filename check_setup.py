@@ -315,6 +315,9 @@ def part_1B(pins, override):
     renode_fix = f"install Renode {pins['RENODE_VERSION']} into ~/{pins['RENODE_HOME_DIR']} ({d}, step 3)"
     found = tool_version([renode, "--version"], r"Renode v?(\d+\.\d+\.\d+)") if renode else None
     check_version("renode", found, pins["RENODE_VERSION"], None, renode_fix)
+    if renode and found and "runtime: Mono" in (run([renode, "--version"]) or ""):
+        R.line("WARN", "renode runtime", "Mono build: two to three times slower than the .NET build",
+               f"reinstall from the linux-portable-dotnet package ({d}, step 3)")
     if renode:
         rt = Path(renode).with_name("renode-test")
         if rt.exists():

@@ -26,9 +26,14 @@ Versions are in [pins.env](../pins.env): `ARM_GCC_*`, `CMAKE_*`,
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential git curl cmake ninja-build xxd \
-    python3.12 python3.12-venv
+sudo apt install -y build-essential git curl unzip cmake ninja-build xxd \
+    python3.12 python3.12-venv python3.12-dev
 ```
+
+`python3.12-dev` provides the Python headers that step 5 needs: one of
+Renode's test packages (`psutil`) has no ready-made wheel for Python 3.12
+and is compiled during `pip install`. `unzip` is for the course's
+downloaded starter files.
 
 **macOS**
 
@@ -89,12 +94,14 @@ Renode goes in `~/renode_portable`. Course scripts look for it there.
 ```bash
 mkdir -p ~/renode_portable
 cd /tmp
-curl -LO https://github.com/renode/renode/releases/download/v1.16.1/renode-1.16.1.linux-portable.tar.gz
-tar xf renode-1.16.1.linux-portable.tar.gz -C ~/renode_portable --strip-components=1
-rm renode-1.16.1.linux-portable.tar.gz
+curl -LO https://github.com/renode/renode/releases/download/v1.16.1/renode-1.16.1.linux-portable-dotnet.tar.gz
+tar xf renode-1.16.1.linux-portable-dotnet.tar.gz -C ~/renode_portable --strip-components=1
+rm renode-1.16.1.linux-portable-dotnet.tar.gz
 ```
 
-The portable release carries its own .NET runtime. Nothing else is needed
+Use the `-dotnet` package, not the plain `linux-portable` one: the plain one
+runs on Mono and is two to three times slower, which makes some course
+simulations and tests take far longer than their documented times. The `-dotnet` package carries its own .NET runtime. Nothing else is needed
 for the console (`--console`) workflows the course uses. Renode's own guide
 lists GTK packages; you need those only for Renode's GUI window.
 
@@ -123,7 +130,7 @@ rm renode-1.16.1-dotnet.osx-arm64-portable.dmg
 ```bash
 echo 'export PATH="$HOME/renode_portable:$PATH"' >> ~/.bashrc
 source ~/.bashrc
-renode --version     # Renode v1.16.1.4678
+renode --version     # Renode v1.16.1.17033 ... runtime: .NET 8.0...
 ```
 
 **macOS**
@@ -202,6 +209,14 @@ See [Run firmware and tests in Renode](../howtos/renode.md).
   `xattr -dr com.apple.quarantine "$(brew --prefix)/Caskroom/gcc-arm-embedded"`.
 - **`renode: command not found`.** Step 4 is missing, or the shell was not
   reloaded.
+- **Step 5 fails with `fatal error: Python.h: No such file or directory`.**
+  `python3.12-dev` from step 1 is missing. Install it and rerun step 5.
+- **WSL2: `which arm-none-eabi-gcc` finds a Windows `.exe`, or a
+  Windows tool runs instead of the Linux one.** WSL appends the Windows
+  `PATH` to the Linux one, so Windows installs of the Arm toolchain or
+  OpenOCD can show up. The Linux tools from steps 1–2 come first once
+  installed; if `arm-none-eabi-gcc --version` doesn't print 13.2.1, rerun
+  step 2.
 - **`renode-test` fails with `ModuleNotFoundError: No module named 'robot'`.**
   The Renode test environment (step 5) is not active.
 - **CMake errors after you changed toolchains.** Delete the project's

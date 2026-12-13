@@ -139,6 +139,13 @@ ST-LINK. The `dialout` group lets your user open serial ports. Log out and
 back in for the group change to take effect. On WSL2, run
 `wsl --shutdown` in PowerShell, then open Ubuntu again.
 
+**WSL2: attach the devices again.** `wsl --shutdown` also ends the two
+`usbipd attach --auto-attach` windows from step 2.4: they return to the
+prompt. After you open Ubuntu again, run both attach commands of step 2.4
+again. This also makes the ST-LINK reappear with the udev rules the
+`openocd` package just installed; until then OpenOCD fails with
+`LIBUSB_ERROR_ACCESS`.
+
 **macOS**
 
 ```bash
@@ -229,10 +236,15 @@ use `arm-none-eabi-gdb` where course material says `gdb-multiarch`.
 2. Open it at 115200 baud, 8N1 (the course's default):
 
    ```bash
-   picocom -b 115200 --imap lfcrlf /dev/ttyUSB0    # macOS: /dev/cu.usbserial-0001 (yours may differ)
+   picocom -b 115200 /dev/ttyUSB0    # macOS: /dev/cu.usbserial-0001 (yours may differ)
    ```
 
    To quit picocom: **Ctrl-A**, then **Ctrl-X**.
+
+   The course firmware ends lines with `\r\n`, so no `--imap` option is
+   needed. If output from other firmware runs down the screen like stairs
+   (each line starting where the previous one ended), add
+   `--imap lfcrlf`.
 
 3. Test the adapter on its own, without the board: connect the adapter's
    TX pin to its own RX pin with one jumper wire, open picocom, and type.
@@ -266,7 +278,12 @@ board is plugged in (and attached, on WSL2).
   Check that `/usr/lib/udev/rules.d/60-openocd.rules` exists (it comes
   with the `openocd` package), then unplug and replug the board. On WSL2,
   run `sudo udevadm control --reload && sudo udevadm trigger`, then detach
-  and attach again.
+  and attach again. On WSL2 this is expected right after step 3 if the
+  ST-LINK was attached before `openocd` was installed: attach it again
+  (step 3, "attach the devices again").
+- **WSL2: `lsusb` no longer lists the board or adapter after
+  `wsl --shutdown` or a reboot.** The `usbipd attach` windows stopped. Run
+  the attach commands of step 2.4 again.
 - **WSL2: the board disappears after flashing.** The ST-LINK reconnects
   when the chip resets. Attach it with `--auto-attach` (step 2.4).
 - **`usbipd: error: Device is not shared`.** Run `usbipd bind` in an
