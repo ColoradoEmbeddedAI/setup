@@ -178,13 +178,14 @@ it goes on the board or into Renode.
 
 The op list (`ET_BASE_OPS` in `pins.env`) is deliberately short. These
 shared trees provide the libraries that do not depend on a model's
-operators, and the two ops let you check the install. A project builds its
+operators, and these three ops are exactly the ones first_et_project's
+model uses, so that project runs on them as-is. Each lab builds its
 own kernels library with exactly the operators its model uses; see
 [Build only the ExecuTorch kernels a model needs](../howtos/executorch-selective-build.md).
 
 ```bash
 source ~/executorch/et-env/bin/activate
-OPS="aten::add.out,aten::mul.out"
+OPS="aten::add.out,aten::mul.out,dim_order_ops::_to_dim_order_copy.out"
 
 cmake -S ~/executorch/executorch -B ~/executorch/executorch-build/host \
   -DCMAKE_BUILD_TYPE=Debug \
